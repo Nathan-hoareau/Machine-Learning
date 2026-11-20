@@ -4,7 +4,7 @@
 
 ``` bash
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+source .venv\Scripts\activate
 ```
 
 ## 2. Install PyTorch with CUDA support
