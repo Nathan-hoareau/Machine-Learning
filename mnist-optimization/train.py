@@ -2,60 +2,89 @@ import time
 import torch
 import torch.nn as nn
 import argparse
+import statistics
 
 from src.config import (
     BATCH_SIZE,
     DEVICE,
     EPOCHS,
     LEARNING_RATE,
-    MODEL_DIR,
     RANDOM_SEED,
-    BASELINE_PARAMS
+    BASELINE_PARAMS,
+    EVAL_EVERY,
+    N_SEEDS,
+    TARGET_ACC
 )
 from src.data_loader import load_data
-from src.engine import fit
+from src.engine import fit_until_target
 from src.evaluation import time_inference
 from src.model import MNISTModel
 from src.results import save_results
+from src.utils import sync
+
+def warmup() -> None:
+    m = MNISTModel().to(DEVICE)
+    opt = torch.optim.Adam(m.parameters())
+    x = torch.randn(BATCH_SIZE, 1, 28, 28, device=DEVICE)
+    y = torch.randint(0, 10, (BATCH_SIZE,), device=DEVICE)
+    for _ in range(20):
+        opt.zero_grad()
+        nn.functional.cross_entropy(m(x), y).backward()
+        opt.step()
+    sync(DEVICE)
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", default="baseline")
+    parser.add_argument("--seeds", type=int, default=N_SEEDS)
     args = parser.parse_args()
 
     print("device:", DEVICE, torch.cuda.get_device_name(0) if DEVICE.type == "cuda" else "")
-    torch.manual_seed(RANDOM_SEED)
-
     t0 = time.perf_counter()
-    x_train, y_train, x_test, y_test = load_data()
+    x_train, y_train, x_val, y_val, x_test, y_test = load_data()
     t_load = time.perf_counter() - t0
 
-    model = MNISTModel().to(DEVICE)
-    criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
+    warmup()
 
-    t_train = fit(model, x_train, y_train, criterion, optimizer, DEVICE, BATCH_SIZE, EPOCHS)
+    runs = []
+    for k in range(args.seeds):
+        torch.manual_seed(RANDOM_SEED + k)
+        model = MNISTModel().to(DEVICE)
+        criterion = nn.CrossEntropyLoss()
+        optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
-    test_loss, test_acc, t_inference = time_inference(model, x_test, y_test, DEVICE)
+        res = fit_until_target(model, x_train, y_train, x_val, y_val, criterion, optimizer,
+                               DEVICE, BATCH_SIZE, TARGET_ACC, EVAL_EVERY, EPOCHS)
+        _, test_acc, t_inf = time_inference(model, x_test, y_test, DEVICE)
+        res.update(test_acc=test_acc, t_inf=t_inf)
+        runs.append(res)
+        print(f"seed {k}: reached={res['reached']} | t_train={res['t_train']:.2f} s | "
+              f"{res['steps']} steps ({res['epochs']:.2f} epochs) | "
+              f"val acc={res['val_acc']:.4f} | test acc={test_acc:.4f} | inference={t_inf*1e3:.1f} ms")
 
-    print("\nevaluate the model")
-    print(f"test loss: {test_loss:.4f} - test accuracy: {test_acc:.4f}")
+    med = lambda key: statistics.median(r[key] for r in runs)
+    t_train_med = med("t_train")
+    std = statistics.stdev(r["t_train"] for r in runs) if len(runs) > 1 else 0.0
+
+    print(f"\nMEDIAN over {len(runs)} seeds")
     print(f"data loading : {t_load:.2f} s")
-    print(f"training     : {t_train:.2f} s")
-    print(f"total        : {t_load + t_train:.2f} s")
-    print(f"inference on the 10000 test images : {t_inference * 1e3:.1f} ms")
+    print(f"time to {TARGET_ACC} (val) : {t_train_med:.2f} s (std {std:.2f} s)")
+    print(f"total        : {t_load + t_train_med:.2f} s")
 
-    torch.save(model.state_dict(), MODEL_DIR / "mnist_course_baseline.pth")
     save_results(
         experiment=args.experiment,
-        params=BASELINE_PARAMS,
+        params={**BASELINE_PARAMS, "n_seeds": len(runs)},
         metrics={
-            "test_accuracy": test_acc,
-            "test_loss": test_loss,
+            "reached_all": all(r["reached"] for r in runs),
+            "test_accuracy": med("test_acc"),
+            "val_accuracy": med("val_acc"),
+            "steps": med("steps"),
+            "epochs_to_target": med("epochs"),
             "t_load_s": t_load,
-            "t_train_s": t_train,
-            "t_total_s": t_load + t_train,
-            "t_inference_10k_ms": t_inference * 1e3,
+            "t_train_s": t_train_med,
+            "t_train_std_s": std,
+            "t_total_s": t_load + t_train_med,
+            "t_inference_10k_ms": med("t_inf") * 1e3,
         },
     )
 

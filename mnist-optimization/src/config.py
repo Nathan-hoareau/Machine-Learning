@@ -12,6 +12,10 @@ RANDOM_SEED = 42
 BATCH_SIZE = 32
 EPOCHS = 10
 LEARNING_RATE = 1e-3
+TARGET_ACC = 0.97
+EVAL_EVERY = 100
+VAL_SIZE = 500
+N_SEEDS = 5
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -26,5 +30,8 @@ BASELINE_PARAMS = {
     "epochs": EPOCHS,
     "dtype": "fp32",
     "data_on_gpu": False,
-    "seed": RANDOM_SEED,
+    "target_acc": TARGET_ACC,
+    "eval_every": EVAL_EVERY,
+    "val_size": VAL_SIZE,
+    "seed": RANDOM_SEED
 }
