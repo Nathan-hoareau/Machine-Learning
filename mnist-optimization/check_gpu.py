@@ -1,4 +1,3 @@
-
 import torch
 
 def check_gpu():
@@ -11,7 +10,6 @@ def check_gpu():
         print("CUDA version:", torch.version.cuda)
         print("GPU name:", torch.cuda.get_device_name(0))
 
-        # Test a simple GPU computation
         x = torch.rand(1000, 1000, device="cuda")
         y = torch.rand(1000, 1000, device="cuda")
 
@@ -19,7 +17,6 @@ def check_gpu():
 
         print("GPU computation successful!")
         print("Result shape:", result.shape)
-
     else:
         print("WARNING: CUDA is not available.")
         print("The project will use the CPU.")

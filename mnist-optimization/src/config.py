@@ -9,17 +9,22 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 
 RANDOM_SEED = 42
 
-BATCH_SIZE = 128
-LEARNING_RATE = 0.001
-MAX_EPOCHS = 20
-TARGET_ACCURACY = 0.97
+BATCH_SIZE = 32
+EPOCHS = 10
+LEARNING_RATE = 1e-3
 
-TRAIN_SIZE = 55000
-VALIDATION_SIZE = 5000
-
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+BASELINE_PARAMS = {
+    "model": "cnn_course",
+    "optimizer": "adam",
+    "lr": LEARNING_RATE,
+    "batch_size": BATCH_SIZE,
+    "epochs": EPOCHS,
+    "dtype": "fp32",
+    "data_on_gpu": False,
+    "seed": RANDOM_SEED,
+}

@@ -1,39 +1,36 @@
-# Launch Instructions
+# Exercise 2.2 - Training time optimization on MNIST
 
-## 1. Create and activate the environment
+**Objective**: reach 0.97 test accuracy on MNIST as fast as possible
+(data loading + optimization time), and measure the effect of each
+optimization on training and inference time.
 
-``` bash
-py -3.12 -m venv .venv
+## Structure
+
+```
+train.py   reference training
+prepare_data.py     creates data/*.npy from MNIST
+check_gpu.py        checks that PyTorch sees the GPU
+src/                config, data loading, model, training loop, evaluation
+results/            measurements of each experiment
+```
+
+## Installation (uv)
+
+Run from the `mnist-optimization/` folder.
+
+```powershell
+uv venv --python 3.12
 .\.venv\Scripts\Activate.ps1
+uv pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+uv pip install numpy matplotlib pandas
 ```
 
-## 2. Install PyTorch with CUDA support
+On Linux/macOS, activate with `source .venv/bin/activate`.
 
-``` bash
-python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
-```
-## 3. Install the other dependencies
+## Usage
 
-``` bash
-python -m pip install numpy matplotlib pandas scikit-learn tqdm
-```
-
-## 4. Check the GPU
-
-``` bash
+```powershell
 python check_gpu.py
-```
-
-## 5. Run training
-
-``` bash
+python prepare_data.py
 python train.py
 ```
-
-MNIST is downloaded automatically if it is not already present.
-
-## Note
-
-Run these commands from the project root with the virtual environment
-activated. The first data loading may take longer because of the initial
-download.

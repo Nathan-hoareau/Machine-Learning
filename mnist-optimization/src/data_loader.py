@@ -1,60 +1,20 @@
+import numpy as np
 import torch
-from torch.utils.data import DataLoader, random_split
-from torchvision import datasets, transforms
 
-from src.config import (
-    DATA_DIR,
-    BATCH_SIZE,
-    TRAIN_SIZE,
-    VALIDATION_SIZE,
-    RANDOM_SEED
-)
+from src.config import DATA_DIR
 
 def load_data():
-    transform = transforms.Compose([
-        transforms.ToTensor(),
-        transforms.Normalize((0.1307,), (0.3081,))
-    ])
+    x_train = np.load(DATA_DIR / "x_train.npy")
+    y_train = np.load(DATA_DIR / "y_train.npy")
+    x_test = np.load(DATA_DIR / "x_test.npy")
+    y_test = np.load(DATA_DIR / "y_test.npy")
 
-    train_dataset = datasets.MNIST(
-        root=str(DATA_DIR),
-        train=True,
-        download=True,
-        transform=transform
+    x_train = x_train.reshape(x_train.shape[0], 1, 28, 28).astype("float32") / 255
+    x_test = x_test.reshape(x_test.shape[0], 1, 28, 28).astype("float32") / 255
+
+    return (
+        torch.from_numpy(x_train),
+        torch.from_numpy(y_train).long(),
+        torch.from_numpy(x_test),
+        torch.from_numpy(y_test).long(),
     )
-
-    test_dataset = datasets.MNIST(
-        root=str(DATA_DIR),
-        train=False,
-        download=True,
-        transform=transform
-    )
-
-    train_subset, validation_subset = random_split(
-        train_dataset,
-        [TRAIN_SIZE, VALIDATION_SIZE],
-        generator=torch.Generator().manual_seed(RANDOM_SEED)
-    )
-
-    train_loader = DataLoader(
-        train_subset,
-        batch_size=BATCH_SIZE,
-        shuffle=True,
-        num_workers=0
-    )
-
-    validation_loader = DataLoader(
-        validation_subset,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=0
-    )
-
-    test_loader = DataLoader(
-        test_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=0
-    )
-
-    return train_loader, validation_loader, test_loader

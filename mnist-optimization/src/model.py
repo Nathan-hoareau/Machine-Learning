@@ -5,12 +5,13 @@ class MNISTModel(nn.Module):
         super().__init__()
 
         self.network = nn.Sequential(
+            nn.Conv2d(1, 28, kernel_size=3),
+            nn.MaxPool2d(2),
             nn.Flatten(),
-            nn.Linear(28 * 28, 256),
+            nn.Linear(28 * 13 * 13, 128),
             nn.ReLU(),
-            nn.Linear(256, 128),
-            nn.ReLU(),
-            nn.Linear(128, 10)
+            nn.Dropout(0.2),
+            nn.Linear(128, 10),
         )
 
     def forward(self, x):

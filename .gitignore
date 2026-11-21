@@ -1,15 +1,15 @@
 # Python
-**/__pycache__/
-**/*.py[cod]
-**/.venv312/
-**/venv/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
 
 # MNIST
 mnist-optimization/data/
 mnist-optimization/models/*.pth
 mnist-optimization/models/*.pt
-mnist-optimization/results/*.csv
-mnist-optimization/results/*.json
 
 # IDE
 .vscode/

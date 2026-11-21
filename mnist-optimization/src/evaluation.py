@@ -1,54 +1,28 @@
 import time
 import torch
+import torch.nn as nn
 
-def evaluate_model(model, loader, criterion, device):
+from src.utils import sync
+
+@torch.no_grad()
+def evaluate(model, x, y, device, batch_size: int = 1000):
+    """Returns (loss, accuracy) of `model` on (x, y)."""
     model.eval()
+    criterion = nn.CrossEntropyLoss(reduction="sum")
+    correct, total_loss = 0, 0.0
+    for i in range(0, x.shape[0], batch_size):
+        xb = x[i : i + batch_size].to(device)
+        yb = y[i : i + batch_size].to(device)
+        out = model(xb)
+        total_loss += criterion(out, yb).item()
+        correct += (out.argmax(1) == yb).sum().item()
+    return total_loss / x.shape[0], correct / x.shape[0]
 
-    total_loss = 0.0
-    correct = 0
-    total = 0
 
-    with torch.no_grad():
-        for images, labels in loader:
-            images = images.to(device)
-            labels = labels.to(device)
-
-            outputs = model(images)
-            loss = criterion(outputs, labels)
-
-            predictions = outputs.argmax(dim=1)
-
-            total_loss += loss.item() * labels.size(0)
-            correct += (predictions == labels).sum().item()
-            total += labels.size(0)
-
-    return (correct / total), (total_loss / total)
-
-def measure_inference(model, test_loader, device, num_runs=100):
-    model.eval()
-
-    images, _ = next(iter(test_loader))
-    images = images.to(device)
-
-    with torch.no_grad():
-        for _ in range(20):
-            model(images)
-
-    if device.type == "cuda":
-        torch.cuda.synchronize()
-
-    start_time = time.perf_counter()
-
-    with torch.no_grad():
-        for _ in range(num_runs):
-            model(images)
-
-    if device.type == "cuda":
-        torch.cuda.synchronize()
-
-    total_time = time.perf_counter() - start_time
-
-    batch_latency_ms = total_time / num_runs * 1000
-    images_latency_ms = batch_latency_ms / images.size(0)
-
-    return batch_latency_ms, images_latency_ms
+@torch.no_grad()
+def time_inference(model, x, y, device):
+    sync(device)
+    t0 = time.perf_counter()
+    loss, acc = evaluate(model, x, y, device)
+    sync(device)
+    return loss, acc, time.perf_counter() - t0

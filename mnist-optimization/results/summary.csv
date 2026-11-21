@@ -1,0 +1,2 @@
+name,date,model,optimizer,lr,batch_size,epochs,dtype,data_on_gpu,seed,test_accuracy,test_loss,t_load_s,t_train_s,t_total_s,t_inference_10k_ms
+baseline_run1,2026-11-21T11:32:21,cnn_course,adam,0.001,32,10,fp32,False,42,0.9833,0.06800628051757812,0.4188266000710428,60.165591900004074,60.58441850007512,70.65140001941472

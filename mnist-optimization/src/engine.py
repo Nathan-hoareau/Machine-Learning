@@ -1,79 +1,35 @@
 import time
 import torch
 
-from src.evaluation import evaluate_model
+from src.utils import sync
 
-def train_model(
-    model,
-    train_loader,
-    validation_loader,
-    criterion,
-    optimizer,
-    device,
-    max_epochs,
-    target_accuracy    
-):
-    history = []
 
-    if device.type == "cuda":
-        torch.cuda.synchronize()
+def train_one_epoch(model, x, y, criterion, optimizer, device, batch_size):
+    model.train()
+    n = x.shape[0]
+    perm = torch.randperm(n)
+    epoch_loss, epoch_correct = 0.0, 0
+    for i in range(0, n, batch_size):
+        idx = perm[i : i + batch_size]
+        xb = x[idx].to(device)
+        yb = y[idx].to(device)
 
-    start_time = time.perf_counter()
+        optimizer.zero_grad()
+        out = model(xb)
+        loss = criterion(out, yb)
+        loss.backward()
+        optimizer.step()
 
-    for epoch in range(max_epochs):
-        model.train()
-        total_loss = 0.0
-        total_samples = 0
+        epoch_loss += loss.item() * yb.size(0)
+        epoch_correct += (out.argmax(1) == yb).sum().item()
+    return epoch_loss / n, epoch_correct / n
 
-        for images, labels in train_loader:
-            images = images.to(device)
-            labels = labels.to(device)
 
-            optimizer.zero_grad()
-
-            outputs = model(images)
-            loss = criterion(outputs, labels)
-
-            loss.backward()
-            optimizer.step()
-
-            total_loss += loss.item() * labels.size(0)
-            total_samples += labels.size(0)
-        train_loss = total_loss / total_samples
-
-        validation_accuracy, validation_loss = evaluate_model(
-            model,
-            validation_loader,
-            criterion,
-            device
-        )
-
-        if device.type == "cuda":
-            torch.cuda.synchronize()
-
-        elapsed_time = time.perf_counter() - start_time
-
-        history.append({
-            "epoch": epoch + 1,
-            "train_loss": train_loss,
-            "validation_loss": validation_loss,
-            "validation_accuracy": validation_accuracy,
-            "elapsed_seconds": elapsed_time
-        })
-
-        print(
-            f"Epoch {epoch + 1}/{max_epochs} | "
-            f"Train loss: {train_loss:.4f} | "
-            f"Validation loss: {validation_loss:.4f} | "
-            f"Validation accuracy: {validation_accuracy * 100:.2f}% | "
-            f"Elapsed: {elapsed_time:.2f}s"
-        )
-
-        if validation_accuracy >= target_accuracy:
-            print("Validation target reached!")
-            break
-
-    if device.type == "cuda":
-        torch.cuda.synchronize()
-
-    return history, (time.perf_counter() - start_time)
+def fit(model, x, y, criterion, optimizer, device, batch_size, epochs):
+    sync(device)
+    t0 = time.perf_counter()
+    for epoch in range(epochs):
+        loss, acc = train_one_epoch(model, x, y, criterion, optimizer, device, batch_size)
+        print(f"Epoch {epoch + 1}/{epochs} - loss: {loss:.4f} - accuracy: {acc:.4f}")
+    sync(device)
+    return time.perf_counter() - t0
