@@ -1,0 +1,45 @@
+samples: 581012, features: 54, classes: 7
+missing values: 0
+
+class distribution:
+  Spruce/Fir          211840  (36.46 %)
+  Lodgepole Pine      283301  (48.76 %)
+  Ponderosa Pine       35754  ( 6.15 %)
+  Cottonwood/Willow     2747  ( 0.47 %)
+  Aspen                 9493  ( 1.63 %)
+  Douglas-fir          17367  ( 2.99 %)
+  Krummholz            20510  ( 3.53 %)
+
+rows with exactly one wilderness area: 1.0000
+rows with exactly one soil type: 1.0000
+soil types with < 100 samples: 1 ['Soil_Type_14']
+
+numeric features:
+                                       mean      std     min     max  iqr_outliers_%
+Elevation                           2959.37   279.98  1859.0  3858.0            2.68
+Aspect                               155.66   111.91     0.0   360.0            0.00
+Slope                                 14.10     7.49     0.0    66.0            2.64
+Horizontal_Distance_To_Hydrology     269.43   212.55     0.0  1397.0            2.51
+Vertical_Distance_To_Hydrology        46.42    58.30  -173.0   601.0            5.42
+Horizontal_Distance_To_Roadways     2350.15  1559.25     0.0  7117.0            0.12
+Hillshade_9am                        212.15    26.77     0.0   254.0            3.00
+Hillshade_Noon                       223.32    19.77     0.0   254.0            2.70
+Hillshade_3pm                        142.53    38.27     0.0   254.0            1.35
+Horizontal_Distance_To_Fire_Points  1980.29  1324.20     0.0  7173.0            5.36
+
+strongest correlations (|r| > 0.5):
+  Hillshade_9am / Hillshade_3pm: -0.78
+  Aspect / Hillshade_9am: -0.58
+  Slope / Hillshade_Noon: -0.53
+  Hillshade_Noon / Hillshade_3pm: 0.59
+  Horizontal_Distance_To_Hydrology / Vertical_Distance_To_Hydrology: 0.61
+  Aspect / Hillshade_3pm: 0.65
+
+median elevation per class (m):
+  Spruce/Fir         3146
+  Lodgepole Pine     2935
+  Ponderosa Pine     2404
+  Cottonwood/Willow  2231
+  Aspen              2796
+  Douglas-fir        2428
+  Krummholz          3363
