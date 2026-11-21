@@ -1,0 +1,20 @@
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv312/
+**/venv/
+
+# MNIST
+mnist-optimization/data/
+mnist-optimization/models/*.pth
+mnist-optimization/models/*.pt
+mnist-optimization/results/*.csv
+mnist-optimization/results/*.json
+
+# IDE
+.vscode/
+.idea/
+# Covertype
+tabular-covertype/data/
+tabular-covertype/.venv/
+tabular-covertype/*.log
