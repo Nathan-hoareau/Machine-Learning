@@ -2,7 +2,7 @@ import argparse
 
 import pandas as pd
 
-COLS = ["name", "val_size", "n_seeds", "data_on_gpu", "sync_loss", "t_load_s",
+COLS = ["name", "val_size", "n_seeds", "data_on_gpu", "sync_loss", "fused_adam", "t_load_s",
         "t_train_s", "t_train_std_s", "t_total_s", "speedup", "test_accuracy",
         "t_inference_10k_ms"]
 ROUND = {"t_load_s": 2, "t_train_s": 2, "t_train_std_s": 2, "t_total_s": 2,

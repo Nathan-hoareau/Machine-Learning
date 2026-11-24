@@ -10,6 +10,7 @@ venv/
 mnist-optimization/data/
 mnist-optimization/models/*.pth
 mnist-optimization/models/*.pt
+mnist-optimization/results/trace_*.json
 
 # IDE
 .vscode/
