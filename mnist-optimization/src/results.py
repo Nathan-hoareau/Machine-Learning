@@ -25,6 +25,7 @@ def next_run_name(experiment: str) -> str:
     return f"{experiment}_run{n}"
 
 def save_results(experiment: str, params: dict, metrics: dict) -> None:
+    metrics = {k: round(v, 4) if isinstance(v, float) else v for k, v, in metrics.items()}
     name = next_run_name(experiment)
     date = datetime.now().isoformat(timespec="seconds")
 

@@ -14,7 +14,7 @@ EPOCHS = 10
 LEARNING_RATE = 1e-3
 TARGET_ACC = 0.97
 EVAL_EVERY = 100
-VAL_SIZE = 500
+VAL_SIZE = 5000
 N_SEEDS = 5
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")

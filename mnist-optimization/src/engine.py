@@ -35,7 +35,7 @@ def fit(model, x, y, criterion, optimizer, device, batch_size, epochs):
     return time.perf_counter() - t0
 
 def fit_until_target(model, x, y, x_val, y_val, criterion, optimizer, device,
-                     batch_size, target_acc, eval_every, max_epochs):
+                     batch_size, target_acc, eval_every, max_epochs, sync_loss=True):
     n = x.shape[0]
     step, t_eval, running_loss, val_acc = 0, 0.0, 0.0, 0.0
     sync(device)
@@ -43,7 +43,7 @@ def fit_until_target(model, x, y, x_val, y_val, criterion, optimizer, device,
 
     for epoch in range(max_epochs):
         model.train()
-        perm = torch.randperm(n)
+        perm = torch.randperm(n, device=x.device)
         for i in range(0, n, batch_size):
             idx = perm[i : i + batch_size]
             xb = x[idx].to(device)
@@ -53,7 +53,8 @@ def fit_until_target(model, x, y, x_val, y_val, criterion, optimizer, device,
             loss = criterion(model(xb), yb)
             loss.backward()
             optimizer.step()
-            running_loss += loss.item()
+            if sync_loss:
+                running_loss += loss.item()
             step += 1
 
             if step % eval_every == 0:

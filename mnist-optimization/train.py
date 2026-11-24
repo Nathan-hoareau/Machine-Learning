@@ -37,6 +37,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", default="baseline")
     parser.add_argument("--seeds", type=int, default=N_SEEDS)
+    parser.add_argument("--data-on-gpu", action="store_true")
+    parser.add_argument("--no-item", action="store_true")
     args = parser.parse_args()
 
     print("device:", DEVICE, torch.cuda.get_device_name(0) if DEVICE.type == "cuda" else "")
@@ -45,6 +47,14 @@ def main() -> None:
     t_load = time.perf_counter() - t0
 
     warmup()
+    if args.data_on_gpu:
+        sync(DEVICE)
+        t1 = time.perf_counter()
+        x_train, y_train = x_train.to(DEVICE), y_train.to(DEVICE)
+        x_val, y_val = x_val.to(DEVICE), y_val.to(DEVICE)
+        x_test, y_test = x_test.to(DEVICE), y_test.to(DEVICE)
+        sync(DEVICE)
+        t_load += time.perf_counter() - t1
 
     runs = []
     for k in range(args.seeds):
@@ -54,7 +64,8 @@ def main() -> None:
         optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
         res = fit_until_target(model, x_train, y_train, x_val, y_val, criterion, optimizer,
-                               DEVICE, BATCH_SIZE, TARGET_ACC, EVAL_EVERY, EPOCHS)
+                               DEVICE, BATCH_SIZE, TARGET_ACC, EVAL_EVERY, EPOCHS,
+                               sync_loss=not args.no_item)
         _, test_acc, t_inf = time_inference(model, x_test, y_test, DEVICE)
         res.update(test_acc=test_acc, t_inf=t_inf)
         runs.append(res)
@@ -73,7 +84,8 @@ def main() -> None:
 
     save_results(
         experiment=args.experiment,
-        params={**BASELINE_PARAMS, "n_seeds": len(runs)},
+        params={**BASELINE_PARAMS, "n_seeds": len(runs),
+                "data_on_gpu": args.data_on_gpu, "sync_loss": not args.no_item},
         metrics={
             "reached_all": all(r["reached"] for r in runs),
             "test_accuracy": med("test_acc"),
