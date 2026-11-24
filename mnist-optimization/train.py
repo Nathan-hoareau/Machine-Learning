@@ -1,20 +1,10 @@
 import time
 import torch
 import torch.nn as nn
-import argparse
 import statistics
+from dataclasses import asdict
 
-from src.config import (
-    BATCH_SIZE,
-    DEVICE,
-    EPOCHS,
-    LEARNING_RATE,
-    RANDOM_SEED,
-    BASELINE_PARAMS,
-    EVAL_EVERY,
-    N_SEEDS,
-    TARGET_ACC
-)
+from src.config import DEVICE, Config, parse_config
 from src.data_loader import load_data
 from src.engine import fit_until_target
 from src.evaluation import time_inference
@@ -22,33 +12,27 @@ from src.model import MNISTModel
 from src.results import save_results
 from src.utils import sync
 
-def warmup(fused=False) -> None:
+def warmup(cfg: Config) -> None:
     m = MNISTModel().to(DEVICE)
-    opt = torch.optim.Adam(m.parameters(), fused=fused)
-    x = torch.randn(BATCH_SIZE, 1, 28, 28, device=DEVICE)
-    y = torch.randint(0, 10, (BATCH_SIZE,), device=DEVICE)
+    opt = torch.optim.Adam(m.parameters(), fused=cfg.fused_adam)
+    x = torch.randn(cfg.batch_size, 1, 28, 28, device=DEVICE)
+    y = torch.randint(0, 10, (cfg.batch_size,), device=DEVICE)
     for _ in range(20):
         opt.zero_grad()
         nn.functional.cross_entropy(m(x), y).backward()
         opt.step()
     sync(DEVICE)
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--experiment", default="baseline")
-    parser.add_argument("--seeds", type=int, default=N_SEEDS)
-    parser.add_argument("--data-on-gpu", action="store_true")
-    parser.add_argument("--no-item", action="store_true")
-    parser.add_argument("--fused-adam", action="store_true")
-    args = parser.parse_args()
+def run(cfg: Config):
+    print(f"\n=== {cfg.experiment} | batch {cfg.batch_size} | lr {cfg.lr:g} | device {DEVICE}")
 
-    print("device:", DEVICE, torch.cuda.get_device_name(0) if DEVICE.type == "cuda" else "")
     t0 = time.perf_counter()
-    x_train, y_train, x_val, y_val, x_test, y_test = load_data()
+    x_train, y_train, x_val, y_val, x_test, y_test = load_data(cfg.val_size)
     t_load = time.perf_counter() - t0
 
-    warmup(args.fused_adam)
-    if args.data_on_gpu:
+    warmup(cfg)
+
+    if cfg.data_on_gpu:
         sync(DEVICE)
         t1 = time.perf_counter()
         x_train, y_train = x_train.to(DEVICE), y_train.to(DEVICE)
@@ -57,16 +41,19 @@ def main() -> None:
         sync(DEVICE)
         t_load += time.perf_counter() - t1
 
+    eval_every = max(1, round(cfg.eval_every_samples / cfg.batch_size))
+
     runs = []
-    for k in range(args.seeds):
-        torch.manual_seed(RANDOM_SEED + k)
+    for k in range(cfg.n_seeds):
+        torch.manual_seed(cfg.seed + k)
         model = MNISTModel().to(DEVICE)
         criterion = nn.CrossEntropyLoss()
-        optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE, fused=args.fused_adam)
+        optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, fused=cfg.fused_adam)
 
         res = fit_until_target(model, x_train, y_train, x_val, y_val, criterion, optimizer,
-                               DEVICE, BATCH_SIZE, TARGET_ACC, EVAL_EVERY, EPOCHS,
-                               sync_loss=not args.no_item)
+                               DEVICE, cfg.batch_size, cfg.target_acc, eval_every, cfg.epochs,
+                               sync_loss=cfg.sync_loss)
+
         _, test_acc, t_inf = time_inference(model, x_test, y_test, DEVICE)
         res.update(test_acc=test_acc, t_inf=t_inf)
         runs.append(res)
@@ -78,16 +65,16 @@ def main() -> None:
     t_train_med = med("t_train")
     std = statistics.stdev(r["t_train"] for r in runs) if len(runs) > 1 else 0.0
 
-    print(f"\nMEDIAN over {len(runs)} seeds")
-    print(f"data loading : {t_load:.2f} s")
-    print(f"time to {TARGET_ACC} (val) : {t_train_med:.2f} s (std {std:.2f} s)")
-    print(f"total        : {t_load + t_train_med:.2f} s")
+    print(f"\nMEDIAN over {len(runs)} seeds \n load {t_load:.2f} s \n "
+          f"time to {cfg.target_acc} (val) {t_train_med:.2f} s (std {std:.2f}) \n "
+          f"total {t_load + t_train_med:.2f} s")
 
+    params = asdict(cfg)
+    params.pop("experiment")
     save_results(
-        experiment=args.experiment,
-        params={**BASELINE_PARAMS, "n_seeds": len(runs),
-                "data_on_gpu": args.data_on_gpu, "sync_loss": not args.no_item,
-                "fused_adam": args.fused_adam},
+        experiment=cfg.experiment,
+        params={"model": "cnn_course", "optimizer": "adam", "dtype": "fp32",
+                **params, "eval_every": eval_every},
         metrics={
             "reached_all": all(r["reached"] for r in runs),
             "test_accuracy": med("test_acc"),
@@ -98,9 +85,12 @@ def main() -> None:
             "t_train_s": t_train_med,
             "t_train_std_s": std,
             "t_total_s": t_load + t_train_med,
+            "t_ms_per_step": statistics.median(r["t_train"] / r["steps"] * 1000 for r in runs),
             "t_inference_10k_ms": med("t_inf") * 1e3,
+            "t_train_runs_s": [round(r["t_train"], 3) for r in runs],
+            "test_acc_runs": [round(r["test_acc"], 4) for r in runs],
         },
     )
 
 if __name__ == "__main__":
-    main()
+    run(parse_config())

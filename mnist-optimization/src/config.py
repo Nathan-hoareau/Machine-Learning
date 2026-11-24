@@ -1,4 +1,6 @@
+from dataclasses import dataclass, fields
 from pathlib import Path
+import argparse
 import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -22,16 +24,35 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-BASELINE_PARAMS = {
-    "model": "cnn_course",
-    "optimizer": "adam",
-    "lr": LEARNING_RATE,
-    "batch_size": BATCH_SIZE,
-    "epochs": EPOCHS,
-    "dtype": "fp32",
-    "data_on_gpu": False,
-    "target_acc": TARGET_ACC,
-    "eval_every": EVAL_EVERY,
-    "val_size": VAL_SIZE,
-    "seed": RANDOM_SEED
+@dataclass
+class Config:
+    experiment: str = "run"
+    n_seeds: int = 5
+    seed: int = 42
+    batch_size: int = 32
+    lr: float = 1e-3
+    epochs: int = 10
+    target_acc: float = 0.97
+    val_size: int = 5000
+    eval_every_samples: int = 3200
+    data_on_gpu: bool = True
+    sync_loss: bool = False
+    fused_adam: bool = True
+
+PRESETS = {
+    "baseline": dict(data_on_gpu=False, sync_loss=True, fused_adam=False),
 }
+
+def parse_config() -> Config:
+    p = argparse.ArgumentParser()
+    p.add_argument("--preset", choices=list(PRESETS), default=None)
+    for f in fields(Config):
+        flag = "--" + f.name.replace("_", "-")
+        if f.type is bool:
+            p.add_argument(flag, action=argparse.BooleanOptionalAction, default=None)
+        else:
+            p.add_argument(flag, type=f.type, default=None)
+    args = vars(p.parse_args())
+    preset = PRESETS.get(args.pop("preset"), {})
+    cli = {k: v for k, v in args.items() if v is not None}
+    return Config(**{**preset, **cli})

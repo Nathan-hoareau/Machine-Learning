@@ -1,9 +1,9 @@
 import numpy as np
 import torch
 
-from src.config import DATA_DIR, VAL_SIZE
+from src.config import DATA_DIR
 
-def load_data():
+def load_data(val_size):
     x_train = np.load(DATA_DIR / "x_train.npy")
     y_train = np.load(DATA_DIR / "y_train.npy")
     x_test = np.load(DATA_DIR / "x_test.npy")
@@ -17,7 +17,7 @@ def load_data():
 
     g = torch.Generator().manual_seed(0)
     perm = torch.randperm(x_train.shape[0], generator=g)
-    val_idx, train_idx = perm[:VAL_SIZE], perm[VAL_SIZE:]
+    val_idx, train_idx = perm[:val_size], perm[val_size:]
 
     return (
         x_train[train_idx], y_train[train_idx],
