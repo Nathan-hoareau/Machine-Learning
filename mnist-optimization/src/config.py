@@ -29,8 +29,8 @@ class Config:
     experiment: str = "run"
     n_seeds: int = 5
     seed: int = 42
-    batch_size: int = 32
-    lr: float = 1e-3
+    batch_size: int = 512
+    lr: float = 8e-3
     epochs: int = 10
     target_acc: float = 0.97
     val_size: int = 5000
@@ -38,9 +38,10 @@ class Config:
     data_on_gpu: bool = True
     sync_loss: bool = False
     fused_adam: bool = True
+    uint8_load: bool = True
 
 PRESETS = {
-    "baseline": dict(data_on_gpu=False, sync_loss=True, fused_adam=False),
+    "baseline": dict(data_on_gpu=False, sync_loss=True, fused_adam=False, uint8_load=False),
 }
 
 def parse_config() -> Config:

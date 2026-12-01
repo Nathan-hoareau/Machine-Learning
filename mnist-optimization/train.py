@@ -26,20 +26,23 @@ def warmup(cfg: Config) -> None:
 def run(cfg: Config):
     print(f"\n=== {cfg.experiment} | batch {cfg.batch_size} | lr {cfg.lr:g} | device {DEVICE}")
 
+    sync(DEVICE)
     t0 = time.perf_counter()
-    x_train, y_train, x_val, y_val, x_test, y_test = load_data(cfg.val_size)
+    x_train, y_train, x_val, y_val, x_test, y_test = load_data(cfg.val_size, as_uint8=cfg.uint8_load)
     t_load = time.perf_counter() - t0
 
     warmup(cfg)
 
+    sync(DEVICE)
+    t1 = time.perf_counter()
     if cfg.data_on_gpu:
-        sync(DEVICE)
-        t1 = time.perf_counter()
         x_train, y_train = x_train.to(DEVICE), y_train.to(DEVICE)
         x_val, y_val = x_val.to(DEVICE), y_val.to(DEVICE)
         x_test, y_test = x_test.to(DEVICE), y_test.to(DEVICE)
-        sync(DEVICE)
-        t_load += time.perf_counter() - t1
+    if cfg.uint8_load:  # conversion en float32 là où sont les données
+        x_train, x_val, x_test = (x.float().div_(255) for x in (x_train, x_val, x_test))
+    sync(DEVICE)
+    t_load += time.perf_counter() - t1
 
     eval_every = max(1, round(cfg.eval_every_samples / cfg.batch_size))
 

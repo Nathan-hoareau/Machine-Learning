@@ -3,14 +3,15 @@ import torch
 
 from src.config import DATA_DIR
 
-def load_data(val_size):
-    x_train = np.load(DATA_DIR / "x_train.npy")
+def load_data(val_size, as_uint8=False):
+    x_train = np.load(DATA_DIR / "x_train.npy").reshape(-1, 1, 28, 28)
     y_train = np.load(DATA_DIR / "y_train.npy")
-    x_test = np.load(DATA_DIR / "x_test.npy")
+    x_test = np.load(DATA_DIR / "x_test.npy").reshape(-1, 1, 28, 28)
     y_test = np.load(DATA_DIR / "y_test.npy")
 
-    x_train = x_train.reshape(x_train.shape[0], 1, 28, 28).astype("float32") / 255
-    x_test = x_test.reshape(x_test.shape[0], 1, 28, 28).astype("float32") / 255
+    if not as_uint8:
+        x_train = x_train.astype("float32") / 255
+        x_test = x_test.astype("float32") / 255
 
     x_train, y_train = torch.from_numpy(x_train), torch.from_numpy(y_train).long()
     x_test, y_test = torch.from_numpy(x_test), torch.from_numpy(y_test).long()
