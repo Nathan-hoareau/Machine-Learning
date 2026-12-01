@@ -11,9 +11,9 @@ ROUND = {"t_load_s": 2, "t_train_s": 2, "t_train_std_s": 2, "t_total_s": 2,
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--val-size", type=int, default=None, help="ne garder que cette taille de validation")
-    p.add_argument("--ref", default=None, help="run de référence (défaut : dernier 'baseline')")
-    p.add_argument("--prefix", default=None, help="keep all runs who the name start with this")
+    p.add_argument("--val-size", type=int, default=None, help="keep only runs with validation size")
+    p.add_argument("--ref", default=None, help="reference run name (default : last 'baseline' run)")
+    p.add_argument("--prefix", default=None, help="keep ony runs whose name starts with this prefix")
     args = p.parse_args()
 
     df = pd.read_csv("results/summary.csv")
@@ -25,15 +25,15 @@ def main() -> None:
         df = df[df["name"].str.startswith(args.prefix)]
 
     if df.empty:
-        print("Aucun run pour ce filtre. Lance d'abord le baseline :")
-        print("  python train.py --experiment baseline --preset baseline --n-seeds 10")
+        print("No run matches this filter. Run the baseline first:")
+        print("\tpython train.py --experiment baseline --preset baseline --n-seeds 10")
         return
 
     ref = None
     if args.ref:
         match = pool[pool["name"] == args.ref]
         if match.empty:
-            print(f"Référence '{args.ref}' introuvable. Noms disponibles :")
+            print(f"Reference '{args.ref}' not found. Available names :")
             print(", ".join(pool["name"]))
             return
         ref = match.iloc[0]
@@ -44,13 +44,12 @@ def main() -> None:
 
     if ref is None:
         df["speedup"] = float("nan")
-        print("référence : aucun run 'baseline' pour ce filtre\n")
+        print("reference : no 'baseline' run for this filter\n")
     else:
         df["speedup"] = ref["t_total_s"] / df["t_total_s"]
-        print(f"référence : {ref['name']} ({ref['t_total_s']:.2f} s)\n")
+        print(f"reference : {ref['name']} ({ref['t_total_s']:.2f} s)\n")
 
     out = df.reindex(columns=COLS).round(ROUND).fillna("-")
-    print(f"référence : {ref['name']} ({ref['t_total_s']:.2f} s)\n")
     print(out.to_string(index=False))
 
 
