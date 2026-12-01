@@ -20,14 +20,34 @@ def main() -> None:
     if args.val_size is not None:
         df = df[df["val_size"] == args.val_size]
 
+    pool = df
     if args.prefix:
         df = df[df["name"].str.startswith(args.prefix)]
 
+    if df.empty:
+        print("Aucun run pour ce filtre. Lance d'abord le baseline :")
+        print("  python train.py --experiment baseline --preset baseline --n-seeds 10")
+        return
+
+    ref = None
     if args.ref:
-        ref = df[df["name"] == args.ref].iloc[0]
+        match = pool[pool["name"] == args.ref]
+        if match.empty:
+            print(f"Référence '{args.ref}' introuvable. Noms disponibles :")
+            print(", ".join(pool["name"]))
+            return
+        ref = match.iloc[0]
     else:
-        ref = df[df["name"].str.startswith("baseline")].iloc[-1]
-    df["speedup"] = ref["t_total_s"] / df["t_total_s"]
+        base = pool[pool["name"].str.startswith("baseline")]
+        if len(base):
+            ref = base.iloc[-1]
+
+    if ref is None:
+        df["speedup"] = float("nan")
+        print("référence : aucun run 'baseline' pour ce filtre\n")
+    else:
+        df["speedup"] = ref["t_total_s"] / df["t_total_s"]
+        print(f"référence : {ref['name']} ({ref['t_total_s']:.2f} s)\n")
 
     out = df.reindex(columns=COLS).round(ROUND).fillna("-")
     print(f"référence : {ref['name']} ({ref['t_total_s']:.2f} s)\n")

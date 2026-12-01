@@ -1,6 +1,6 @@
 {
-    "name": "bs256_lr0.002_run1",
-    "date": "2026-11-24T15:19:52",
+    "name": "bs1024_lr0.008_run1",
+    "date": "2026-12-01T13:51:24",
     "hardware": {
         "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
         "platform": "Windows-11-10.0.26300-SP0",
@@ -15,8 +15,8 @@
         "dtype": "fp32",
         "n_seeds": 5,
         "seed": 42,
-        "batch_size": 256,
-        "lr": 0.002,
+        "batch_size": 1024,
+        "lr": 0.008,
         "epochs": 10,
         "target_acc": 0.97,
         "val_size": 5000,
@@ -24,33 +24,33 @@
         "data_on_gpu": true,
         "sync_loss": false,
         "fused_adam": true,
-        "eval_every": 12
+        "eval_every": 3
     },
     "metrics": {
         "reached_all": true,
-        "test_accuracy": 0.9733,
-        "val_accuracy": 0.9714,
-        "steps": 516,
-        "epochs_to_target": 2.4017,
-        "t_load_s": 0.8325,
-        "t_train_s": 1.6486,
-        "t_train_std_s": 0.464,
-        "t_total_s": 2.4811,
-        "t_ms_per_step": 3.2796,
-        "t_inference_10k_ms": 24.291,
+        "test_accuracy": 0.9731,
+        "val_accuracy": 0.9704,
+        "steps": 183,
+        "epochs_to_target": 3.4071,
+        "t_load_s": 0.3594,
+        "t_train_s": 1.234,
+        "t_train_std_s": 0.0736,
+        "t_total_s": 1.5934,
+        "t_ms_per_step": 6.7432,
+        "t_inference_10k_ms": 23.3712,
         "t_train_runs_s": [
-            2.553,
-            1.456,
-            1.649,
-            2.065,
-            1.496
+            1.358,
+            1.193,
+            1.275,
+            1.172,
+            1.234
         ],
         "test_acc_runs": [
-            0.9762,
-            0.9711,
-            0.973,
-            0.9733,
-            0.9736
+            0.9731,
+            0.9732,
+            0.9735,
+            0.9704,
+            0.9728
         ]
     }
 }
