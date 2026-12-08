@@ -1,4 +1,10 @@
 # Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
 **/__pycache__/
 **/*.py[cod]
 **/.venv312/
@@ -8,12 +14,14 @@
 mnist-optimization/data/
 mnist-optimization/models/*.pth
 mnist-optimization/models/*.pt
-mnist-optimization/results/*.csv
-mnist-optimization/results/*.json
+mnist-optimization/results/trace_*.json
 
 # IDE
 .vscode/
 .idea/
+mnist-optimization/results/*.csv
+mnist-optimization/results/*.json
+
 # Covertype
 tabular-covertype/data/
 tabular-covertype/.venv/

@@ -1,0 +1,56 @@
+{
+    "name": "bs512_lr0.032_run1",
+    "date": "2026-12-01T13:50:44",
+    "hardware": {
+        "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "torch": "2.6.0+cu124",
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce GTX 1660 Ti",
+        "cuda": "12.4"
+    },
+    "params": {
+        "model": "cnn_course",
+        "optimizer": "adam",
+        "dtype": "fp32",
+        "n_seeds": 5,
+        "seed": 42,
+        "batch_size": 512,
+        "lr": 0.032,
+        "epochs": 10,
+        "target_acc": 0.97,
+        "val_size": 5000,
+        "eval_every_samples": 3200,
+        "data_on_gpu": true,
+        "sync_loss": false,
+        "fused_adam": true,
+        "eval_every": 6
+    },
+    "metrics": {
+        "reached_all": true,
+        "test_accuracy": 0.9707,
+        "val_accuracy": 0.9702,
+        "steps": 618,
+        "epochs_to_target": 5.753,
+        "t_load_s": 0.5004,
+        "t_train_s": 2.2834,
+        "t_train_std_s": 0.2224,
+        "t_total_s": 2.7838,
+        "t_ms_per_step": 3.6954,
+        "t_inference_10k_ms": 23.584,
+        "t_train_runs_s": [
+            2.503,
+            1.987,
+            2.042,
+            2.395,
+            2.283
+        ],
+        "test_acc_runs": [
+            0.9724,
+            0.9707,
+            0.9705,
+            0.9698,
+            0.9747
+        ]
+    }
+}
