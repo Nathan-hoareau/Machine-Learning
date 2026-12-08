@@ -5,6 +5,10 @@ __pycache__/
 venv/
 *.egg-info/
 .ipynb_checkpoints/
+**/__pycache__/
+**/*.py[cod]
+**/.venv312/
+**/venv/
 
 # MNIST
 mnist-optimization/data/
@@ -15,3 +19,10 @@ mnist-optimization/results/trace_*.json
 # IDE
 .vscode/
 .idea/
+mnist-optimization/results/*.csv
+mnist-optimization/results/*.json
+
+# Covertype
+tabular-covertype/data/
+tabular-covertype/.venv/
+tabular-covertype/*.log
