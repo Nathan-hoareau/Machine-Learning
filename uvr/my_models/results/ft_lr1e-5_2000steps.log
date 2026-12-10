@@ -1,0 +1,12 @@
+step 0: val vocals SDR 8.36 dB
+{'step': 250, 'train_loss': 0.20320895627141, 'val_vocals_sdr': 8.189539670944214, 'elapsed_s': 286.43889031000435}
+{'step': 500, 'train_loss': 0.16007194674015046, 'val_vocals_sdr': 8.423473262786866, 'elapsed_s': 577.8687489720178}
+{'step': 750, 'train_loss': 0.16173413890600205, 'val_vocals_sdr': 8.394829893112183, 'elapsed_s': 1169.3898636980157}
+{'step': 1000, 'train_loss': 0.15451208904385566, 'val_vocals_sdr': 8.371609687805176, 'elapsed_s': 1976.442208093009}
+{'step': 1250, 'train_loss': 0.1465166973769665, 'val_vocals_sdr': 8.394481658935547, 'elapsed_s': 2759.17310673499}
+{'step': 1500, 'train_loss': 0.14289606472849845, 'val_vocals_sdr': 8.389741039276123, 'elapsed_s': 3340.530911180016}
+{'step': 1750, 'train_loss': 0.1401593053638935, 'val_vocals_sdr': 8.433247232437134, 'elapsed_s': 3638.8025997730147}
+{'step': 2000, 'train_loss': 0.14659304685890676, 'val_vocals_sdr': 8.39347734451294, 'elapsed_s': 4268.22202104301}
+{'args': {'name': 'ft_lr1e-5_2000steps', 'steps': 2000, 'batch_size': 2, 'lr': 1e-05, 'remix': False, 'update_bn': False, 'eval_every': 250, 'seed': 0, 'no_install': False}, 'best_val_vocals_sdr': 8.433247232437134, 'train_time_s': 4541.431876192015, 'test_phone_vocals_sdr': 9.254413549751042, 'test_phone_accompaniment_sdr': 9.247624111175536, 'test_clean_vocals_sdr': 9.583157947659492, 'test_clean_accompaniment_sdr': 14.83261770248413}
+exported /home/hasnain/github/Tek5/MachineLearning/Machine-Learning/uvr/ultimatevocalremovergui/models/MDX_Net_Models/ft_lr1e-5_2000steps.onnx
+settings /home/hasnain/github/Tek5/MachineLearning/Machine-Learning/uvr/ultimatevocalremovergui/models/MDX_Net_Models/model_data/e571a14fda8ea40270136bc6a236111f.json

@@ -26,3 +26,12 @@ mnist-optimization/results/*.json
 tabular-covertype/data/
 tabular-covertype/.venv/
 tabular-covertype/*.log
+
+# UVR (project 2.3)
+uvr/ultimatevocalremovergui/
+uvr/.venv/
+uvr/my_models/data/
+uvr/my_models/*.log
+uvr/my_models/results/ft_*.pt
+uvr/my_models/results/**/ft_*.pt
+uvr/my_models/results/.sweep_done

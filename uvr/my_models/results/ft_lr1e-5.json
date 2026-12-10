@@ -1,0 +1,55 @@
+{
+  "args": {
+    "name": "ft_lr1e-5",
+    "steps": 500,
+    "batch_size": 2,
+    "lr": 1e-05,
+    "remix": false,
+    "update_bn": false,
+    "eval_every": 100,
+    "seed": 0,
+    "no_install": false
+  },
+  "best_val_vocals_sdr": 8.423473262786866,
+  "train_time_s": 451.80644549097633,
+  "test_phone_vocals_sdr": 9.147335835322737,
+  "test_phone_accompaniment_sdr": 9.140544753074646,
+  "test_clean_vocals_sdr": 9.598254618793726,
+  "test_clean_accompaniment_sdr": 14.847714405059815,
+  "history": [
+    {
+      "step": 0,
+      "val_vocals_sdr": 8.356340312957764
+    },
+    {
+      "step": 100,
+      "train_loss": 0.23644142851233482,
+      "val_vocals_sdr": 8.135613584518433,
+      "elapsed_s": 68.81833958998322
+    },
+    {
+      "step": 200,
+      "train_loss": 0.18314894348382948,
+      "val_vocals_sdr": 8.286298704147338,
+      "elapsed_s": 139.20310436398722
+    },
+    {
+      "step": 300,
+      "train_loss": 0.17305578000843524,
+      "val_vocals_sdr": 8.295169019699097,
+      "elapsed_s": 210.80214691598667
+    },
+    {
+      "step": 400,
+      "train_loss": 0.15552111074328423,
+      "val_vocals_sdr": 8.36137146949768,
+      "elapsed_s": 356.70975890298723
+    },
+    {
+      "step": 500,
+      "train_loss": 0.1600349947810173,
+      "val_vocals_sdr": 8.423473262786866,
+      "elapsed_s": 428.42871026098146
+    }
+  ]
+}

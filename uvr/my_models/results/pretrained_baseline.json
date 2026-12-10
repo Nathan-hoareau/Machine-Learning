@@ -1,0 +1,10 @@
+{
+  "clean": {
+    "vocals_sdr": 10.379686879366636,
+    "accompaniment_sdr": 15.629146614074706
+  },
+  "phone": {
+    "vocals_sdr": 9.26488095358014,
+    "accompaniment_sdr": 9.258080620765686
+  }
+}
