@@ -1,0 +1,45 @@
+[project]
+name = "uvr-project"
+version = "0.1.0"
+description = "ML Tek5 project 2.3: UVR vocal removal (own models, fine-tuning)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "numpy<2",
+    "scipy",
+    "soundfile",
+    "librosa",
+    "onnx",
+    "onnxruntime",
+    "onnx2pytorch",
+    "matplotlib",
+    "pandas",
+    "tqdm",
+    # imported by UVR.py / separate.py
+    "audioread",
+    "cryptography",
+    "diffq",
+    "einops",
+    "julius",
+    "kthread",
+    "matchering",
+    "ml_collections",
+    "natsort",
+    "omegaconf",
+    "opencv-python",
+    "Pillow",
+    "psutil",
+    "pydub",
+    "pyglet",
+    "pyperclip",
+    "pyrubberband",
+    "pytorch_lightning",
+    "PyYAML",
+    "resampy",
+    "samplerate",
+    "screeninfo",
+    "wget",
+    "playsound==1.2.2",
+    "future",
+    "six",
+]
