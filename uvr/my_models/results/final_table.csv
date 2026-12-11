@@ -1,0 +1,5 @@
+model,params,clean_vocals_mean,clean_vocals_std_error,clean_accompaniment_mean,clean_accompaniment_std_error,phone_vocals_mean,phone_vocals_std_error,phone_accompaniment_mean,phone_accompaniment_std_error
+benchmark (centre channel),0,-4.96,0.62,0.29,0.05,0.03,0.53,0.03,0.15
+small net from scratch,9778,4.25,0.61,9.5,0.41,4.3,0.45,4.3,0.38
+UVR pre-trained HQ_3,16.7M,10.38,0.53,15.63,0.51,9.26,0.55,9.26,0.41
+HQ_3 fine-tuned on phone audio,16.7M,9.58,0.54,14.83,0.5,9.25,0.5,9.25,0.36
