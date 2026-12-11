@@ -1,0 +1,19 @@
+ranking,k,val_acc,fit_time_s,features
+"mutual information (statistical, before any model)",1,0.6734823841241975,1.6438155840005493,Elevation
+"mutual information (statistical, before any model)",2,0.6730004647080085,1.4725548749993322,"Elevation, Wilderness_Area_3"
+"mutual information (statistical, before any model)",3,0.646882153491334,2.915214166001533,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways"
+"mutual information (statistical, before any model)",5,0.8783325588199858,3.2611089580022963,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0"
+"mutual information (statistical, before any model)",10,0.942186881465035,5.343679666999378,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0 ..."
+"mutual information (statistical, before any model)",15,0.9608010189153371,6.227220707995002,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0 ..."
+"mutual information (statistical, before any model)",20,0.9584000275382524,8.595119624995277,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0 ..."
+"mutual information (statistical, before any model)",30,0.9628491764341406,10.104496041007224,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0 ..."
+"mutual information (statistical, before any model)",54,0.964183060532521,11.02203679199738,"Elevation, Wilderness_Area_3, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Wilderness_Area_0 ..."
+random forest importance (model-based),1,0.6734823841241975,1.492482542002108,Elevation
+random forest importance (model-based),2,0.644790967453228,2.699309292001999,"Elevation, Horizontal_Distance_To_Roadways"
+random forest importance (model-based),3,0.839168000550765,2.7014455840107985,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points"
+random forest importance (model-based),5,0.9393039706717612,3.931835500014131,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology"
+random forest importance (model-based),10,0.9548544775477187,7.828639999992447,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology ..."
+random forest importance (model-based),15,0.9589593982891861,8.031636750005418,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology ..."
+random forest importance (model-based),20,0.9610591900311527,9.527283500006888,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology ..."
+random forest importance (model-based),30,0.9640023407514501,10.17010604198731,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology ..."
+random forest importance (model-based),54,0.9643809917213129,11.190409625007305,"Elevation, Horizontal_Distance_To_Roadways, Horizontal_Distance_To_Fire_Points, Horizontal_Distance_To_Hydrology, Vertical_Distance_To_Hydrology ..."

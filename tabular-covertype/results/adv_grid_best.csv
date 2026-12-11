@@ -1,0 +1,2 @@
+max_features,min_samples_leaf,n_estimators,val_acc,test_acc
+0.7,1,100,0.9649489681761071,0.9640112561637824
