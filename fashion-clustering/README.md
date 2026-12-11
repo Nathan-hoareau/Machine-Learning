@@ -63,18 +63,18 @@ fitting.
 
 | Representation | Algorithm | NMI | ARI | Matched acc. | Time (s) |
 |---|---|---|---|---|---|
-| raw pixels (784) | k-means | 0.512 | 0.349 | 0.476 | 4.1 |
-| raw pixels, cosine | k-means | 0.607 | 0.413 | 0.530 | 3.0 |
-| PCA (50) | k-means | 0.512 | 0.348 | 0.476 | 0.6 |
-| PCA (50) | GMM | 0.581 | 0.374 | 0.500 | 4.7 |
-| PCA (50) | Ward (10k) | 0.567 | 0.384 | 0.518 | 1.5 |
-| UMAP (10) | k-means | 0.635 | 0.459 | 0.554 | 41.2 |
+| raw pixels (784) | k-means | 0.512 | 0.349 | 0.476 | 4.4 |
+| raw pixels, cosine | k-means | 0.607 | 0.413 | 0.530 | 2.9 |
+| PCA (50) | k-means | 0.512 | 0.348 | 0.476 | 0.5 |
+| PCA (50) | GMM | 0.581 | 0.374 | 0.500 | 4.6 |
+| PCA (50) | Ward (10k) | 0.567 | 0.384 | 0.518 | 1.2 |
+| UMAP (10) | k-means | 0.635 | 0.459 | 0.554 | 27.2 |
 | UMAP (10) | Ward (10k) | 0.636 | 0.461 | 0.591 | 0.7 (+ UMAP) |
-| **UMAP (10)** | **GMM** | **0.654** | **0.494** | **0.588** | 41.3 |
-| UMAP (10) | HDBSCAN | 0.621 | 0.304 | 0.386 | 54.7 |
+| **UMAP (10)** | **GMM** | **0.654** | **0.494** | **0.588** | 27.3 |
+| UMAP (10) | HDBSCAN | 0.621 | 0.304 | 0.386 | 41.0 |
 
-Times include the PCA and UMAP steps, except for the Ward rows. UMAP alone takes 27 to
-41 s depending on the run. The scores are identical from one run to the next, because
+Times include the PCA and UMAP steps, except for the Ward rows. UMAP alone takes about 27 s
+(41 s on a first run). The scores are identical from one run to the next, because
 everything is seeded.
 
 ## Discussion
@@ -85,21 +85,24 @@ everything is seeded.
 - **PCA alone changes nothing for k-means** (NMI 0.512 in both cases).
   - PCA is a rotation followed by dropping low-variance directions, so Euclidean distances
     are almost preserved.
-  - It only makes the clustering about 7 times faster.
+  - It only makes the clustering about 8 times faster (4.4 s → 0.5 s).
 - **The metric matters.**
   - Normalising the vectors (cosine distance) improves k-means on pixels: NMI 0.512 → 0.607.
   - The cosine distance ignores the overall brightness of an image (a dark coat vs a light
     coat) and keeps its shape, which is what defines the class.
 - **The non-linear embedding (UMAP) helps the most.**
   - The classes lie on curved manifolds in pixel space. UMAP keeps the local neighbourhoods
-    and separates these groups (`figures/umap_2d.png`).
+    and separates these groups (`figures/umap_2d.png`). This figure uses a separate 2D UMAP,
+    only for visualisation: the clustering itself is done in the 10D UMAP.
   - The best result is GMM on UMAP: NMI 0.654, ARI 0.494, 58.8 % matched accuracy.
   - A GMM beats k-means here because the UMAP groups are elongated, not spherical.
+  - Ward on UMAP has a slightly higher matched accuracy (0.591), but it is computed on a
+    10,000-image subsample only, so it is not directly comparable.
 - **HDBSCAN finds only 4 clusters** (with min_cluster_size = 500):
   - trousers;
   - bags;
   - footwear (sandals, sneakers and boots together);
-  - upper-body clothes.
+  - all the other clothes (tops, shirts, pullovers, coats and dresses together).
 
   Its NMI is still good (0.62), because these 4 groups are real and well separated, but its
   ARI and matched accuracy are low, because it merges classes. It is an interesting
@@ -108,7 +111,8 @@ everything is seeded.
 - **Choosing k without labels** (`figures/k_selection.png`):
   - The inertia (elbow method) decreases smoothly, with no clear elbow.
   - The silhouette is highest at k = 2-4.
-  - The NMI with the true classes plateaus around k = 10-15.
+  - The NMI with the true classes rises until k ≈ 7, then stays between 0.50 and 0.55
+    (maximum 0.554 at k = 15).
   - So the label-free criteria would not have chosen k = 10, which is consistent with the
     HDBSCAN result.
 
