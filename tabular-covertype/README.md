@@ -117,7 +117,11 @@ Full validation results for every configuration: `results/validation.csv`.
   - Size 1.7 MB instead of 474 MB, which is about 280 times smaller.
   - Inference time is of the same order.
   - The deeper and wider network (0.957) is better than 256-256 (0.925). The best epoch
-    is selected on the validation set.
+    is selected on the validation set, so the MLP's validation score is slightly
+    optimistic. Its test score (0.956) is the one to report.
+  - Its inference time is measured on the GPU (MPS), while all the other models run on
+    the CPU, so the times are not measured on the same hardware. Its size is the size
+    of its float32 weights. For the other models, it is the size of the pickled model.
 - **k-NN** reaches 0.928, but it stores the whole training set (78 MB) and is the slowest
   model at inference (100 µs per sample).
 - **Remaining errors** (`figures/confusion_matrix_best.png`, random forest):
@@ -136,6 +140,10 @@ Full validation results for every configuration: `results/validation.csv`.
   4. Distance to water
   5. Hillshade_Noon
 - This matches the dataset analysis.
+- **Caveat:** each one-hot column is shuffled on its own. So the effect of the soil type
+  is split over 40 columns, and shuffling a column creates rows with zero or two soil
+  types. The soil and wilderness importances are therefore underestimated. Shuffling a
+  whole one-hot block at once would measure them better.
 - Single trees and logistic regression are directly readable. A 100-tree forest and the
   MLP are not.
 
@@ -153,8 +161,11 @@ alpha × the feature's standard deviation. Test accuracy for each noise level:
 | Decision tree | 0.929 | 0.814 | 0.719 | 0.580 |
 
 - The single tree is the most fragile, because its thresholds are sharp.
-- k-NN and extra trees degrade the most slowly. Extra trees use random thresholds, so
-  their decision boundaries are smoother.
+- Among the accurate models, k-NN and extra trees degrade the most slowly. Extra trees
+  use random thresholds, so their decision boundaries are smoother.
+- Logistic regression loses the least accuracy (0.726 → 0.632 at alpha = 0.5), because
+  its decision boundaries are simple. It is robust, but it starts from a much lower
+  score.
 - Ensembles are much more robust than a single tree.
 
 ## Conclusions
