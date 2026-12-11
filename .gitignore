@@ -26,3 +26,7 @@ mnist-optimization/results/*.json
 tabular-covertype/data/
 tabular-covertype/.venv/
 tabular-covertype/*.log
+
+# Fashion-MNIST
+fashion-clustering/data/
+fashion-clustering/*.log
