@@ -27,6 +27,10 @@ tabular-covertype/data/
 tabular-covertype/.venv/
 tabular-covertype/*.log
 
+# Fashion-MNIST
+fashion-clustering/data/
+fashion-clustering/*.log
+
 # UVR (project 2.3)
 uvr/ultimatevocalremovergui/
 uvr/.venv/
