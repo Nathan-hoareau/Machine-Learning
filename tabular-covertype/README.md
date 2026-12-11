@@ -31,6 +31,7 @@ cartographic features.
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python analysis.py   # dataset analysis -> figures/, results/analysis.txt
 .venv/bin/python models.py     # model comparison -> figures/, results/*.csv (~10 min)
+.venv/bin/python advanced.py   # advanced study -> figures/adv_*, results/adv_*.csv (~20 min)
 ```
 
 The dataset is downloaded automatically (`sklearn.datasets.fetch_covtype`) into `data/`.
@@ -168,20 +169,145 @@ alpha × the feature's standard deviation. Test accuracy for each noise level:
   score.
 - Ensembles are much more robust than a single tree.
 
+## Advanced study (`advanced.py`)
+
+Same split as above. Every choice is made on validation (or by cross-validation on
+train + validation); the test set is only scored for the model selected in each section.
+
+### Pre-processing: standardisation (`figures/adv_preprocessing.png`)
+
+Validation accuracy, raw features vs standardised (mean 0, std 1 per feature):
+
+| Model | Raw | Standardised |
+|---|---|---|
+| Logistic regression | 0.667 | **0.725** |
+| MLP 512-512-256 | 0.943 | **0.957** |
+| Random forest | 0.964 | 0.964 |
+| k-NN (k=1) | **0.962** | 0.931 |
+
+- Gradient-based models (logistic regression, MLP) need it: without it, elevation
+  (~3000 m) dominates the 0/1 one-hot columns and the optimisation is badly conditioned.
+- Trees are invariant to it: a split threshold does not care about the scale.
+- **k-NN gets worse**: in the raw scale the Euclidean distance is dominated by elevation
+  and the distances (m), which are the most informative features. Standardising gives
+  the same weight to each of the 44 binary columns, which adds noise to the distance.
+  So "always standardise" is not a rule: the scale is a hyperparameter of k-NN.
+- `models.py` used the standardised k-NN (0.928 test); the raw k-NN is a better model.
+
+### Feature engineering (`src/features.py`, `figures/adv_engineering_importance.png`)
+
+13 new features built from domain knowledge: Euclidean distance to water, elevation of
+the nearest water (`Elevation - Vertical_Distance_To_Hydrology`), sums and differences of
+the distances to water / roads / fire points, mean hill shade, aspect as sin/cos (an
+angle: 0° = 360°), soil and wilderness as a single index.
+
+| Random forest | Val acc | Test acc | Test balanced acc | Fit time |
+|---|---|---|---|---|
+| 54 raw features | 0.964 | 0.963 | 0.924 | 13 s |
+| 54 + 13 engineered | **0.973** | **0.973** | **0.942** | 25 s |
+
+- **+1 point of accuracy, i.e. 26 % fewer errors**: the largest gain of the whole study,
+  bigger than any hyperparameter tuning.
+- `Elevation_Of_Hydrology` becomes the most important feature, ahead of elevation itself.
+  `Soil_index` is 3rd: one integer is easier to split on than 40 binary columns.
+- 10 of the 15 most important features are engineered ones.
+
+### Feature selection (`figures/adv_selection.png`, `results/adv_feature_scores.csv`)
+
+Random forest trained on the k best-ranked features only. Two rankings: mutual
+information (a statistical score computed before any model) and the random forest's own
+importance.
+
+| k | 1 | 3 | 5 | 10 | 15 | 20 | 54 |
+|---|---|---|---|---|---|---|---|
+| Mutual information | 0.673 | 0.647 | 0.878 | 0.942 | 0.961 | 0.958 | 0.964 |
+| Random forest importance | 0.673 | 0.839 | 0.939 | 0.955 | 0.959 | 0.961 | 0.964 |
+
+- Elevation alone gives 0.673.
+- **15 features out of 54 keep 99.7 % of the accuracy** (0.961 vs 0.964), and the model
+  trains faster.
+- The model-based ranking is better for small k (0.939 vs 0.878 at k=5): mutual
+  information scores each feature alone, so it ranks binary columns like
+  `Wilderness_Area_3` high, although they add little once elevation is known. The
+  forest's ranking takes interactions into account and picks the distances instead.
+
+### Grid search (`figures/adv_grid.png`)
+
+Random forest (50 trees), 5 x 3 grid on `max_features` x `min_samples_leaf`, scored on
+the fixed validation set (`GridSearchCV` with `PredefinedSplit`), ~2 min.
+
+- Best: `max_features=0.7`, `min_samples_leaf=1` (val 0.9637 with 50 trees). With 100
+  trees: val 0.965, test 0.964, i.e. +0.1 point over the setting of `models.py`.
+- `sqrt` (the sklearn default) is clearly worse (0.948): with many useless binary
+  columns, trying only 7 features per split often misses elevation.
+- Bigger leaves (`min_samples_leaf=5`) lose 1 point: here, regularising the trees hurts.
+  The ensemble already handles the variance.
+
+### Bayesian search with Optuna (`figures/adv_optuna.png`)
+
+20 trials of the TPE sampler on the MLP: width, number of layers, learning rate, batch
+size, weight decay. 15 epochs per trial, ~5 min. The search learns which regions are good
+and samples them more (trials 12-19 are all above 0.935).
+
+- Best: 4 layers of 512, lr 0.0057, batch 512, almost no weight decay.
+- Retrained 30 epochs: **val 0.965, test 0.965, balanced 0.943**. It is better than the
+  hand-tuned MLP (0.956) and slightly better than the random forest (0.963), for 3.3 MB
+  (824k parameters) instead of 474 MB.
+- The validation score is still optimistic because the best epoch is chosen on it, but
+  the test score confirms it.
+
+### CatBoost
+
+Gradient boosting (ordered boosting, symmetric trees), lr 0.3, up to 2000 iterations
+with early stopping on validation.
+
+| Depth | Train acc | Val acc | Fit time |
+|---|---|---|---|
+| 6 | 0.961 | 0.940 | 52 s |
+| 8 | 0.987 | 0.956 | 104 s |
+| 10 | 0.999 | **0.961** | 180 s |
+
+- Depth 10 selected: **test 0.960**, balanced 0.929. Much better than sklearn's HGB of
+  `models.py` (0.860), but still below the random forest.
+- Early stopping never triggered (2000 iterations used): the models were still improving.
+  More iterations would probably close the gap, at a higher training time.
+
+### Cross-validation (`figures/adv_cv.png`, `results/adv_cv.csv`)
+
+5-fold stratified cross-validation on train + validation (464,809 samples):
+
+| Model | CV accuracy (mean ± std) | CV balanced accuracy |
+|---|---|---|
+| Random forest | **0.9649 ± 0.0009** | 0.926 ± 0.004 |
+| Extra trees | 0.9492 ± 0.0007 | 0.901 ± 0.003 |
+| k-NN (k=1, standardised) | 0.9314 ± 0.0008 | 0.881 ± 0.003 |
+| Decision tree (depth 30) | 0.9312 ± 0.0006 | 0.884 ± 0.001 |
+| Logistic regression | 0.7243 ± 0.0020 | 0.509 ± 0.003 |
+
+- The standard deviation is below 0.1 point: with this many samples, one fixed
+  validation set is reliable. It confirms the choice made in `models.py` of a single
+  split.
+- The ranking is the same as on the test set. The gap between the random forest and
+  the next model (1.6 points) is about 17 times the noise. k-NN and the single tree are
+  tied (0.931 both), as on the test set.
+- The CV scores match the test scores (random forest: 0.965 CV vs 0.963 test): no sign
+  of overfitting to the validation set.
+
 ## Conclusions
 
-- **Best test accuracy:** random forest (100 trees, max_features=0.5) with **0.963 test
-  accuracy** and 0.936 test macro F1. It is quick to train (15 s) but heavy (474 MB).
-- **Best deployable model:** the MLP, with 0.956 test accuracy for 1.7 MB. It is the one
-  we would use on a constrained device.
-- **Expected precision on unseen data:** about 96 % accuracy on cells from the same
-  forest. The precision is lower on the rare classes (Aspen 83 %, Cottonwood/Willow 86 %
-  recall).
+- **Best test accuracy:** random forest with engineered features, **0.973 test accuracy**
+  (0.942 balanced). Feature engineering helped more than any tuning.
+- **Best on raw features:** the Optuna-tuned MLP (0.965 test, 3.3 MB) and the random
+  forest (0.963-0.964 test, 474 MB), confirmed by 5-fold cross-validation (0.965 ± 0.001).
+- **Best deployable model:** the MLP, 140 times smaller than the forest for the same
+  accuracy.
+- **Expected precision on unseen data:** about 96-97 % accuracy on cells from the same
+  forest. The precision is lower on the rare classes (Aspen, Cottonwood/Willow).
 - **Limit:** the train/test split is random, so neighbouring cells can be in both sets.
   On a geographically different forest, the score would likely be lower.
 
 **Next steps:**
-- Tune HGB properly (more iterations, early stopping).
+- Combine the engineered features with the tuned MLP and CatBoost.
+- Train CatBoost longer (it had not converged).
 - Use class weights for the rare classes.
 - Try a spatial split.
-- Engineer features, for example the Euclidean distance to water.

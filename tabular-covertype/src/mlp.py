@@ -1,7 +1,7 @@
 """Small fully-connected network (PyTorch) with a scikit-learn-like interface.
 
 Inputs are standardised inside the estimator (mean / std computed on the training set).
-Training: Adam + cross-entropy, mini-batches; after each epoch the validation accuracy is
+Training: AdamW (plain Adam when weight_decay=0) + cross-entropy, mini-batches; after each epoch the validation accuracy is
 measured and the weights of the best epoch are kept (early stopping on validation).
 """
 
@@ -21,11 +21,14 @@ def default_device() -> torch.device:
 
 
 class MLPClassifier:
-    def __init__(self, hidden=(256, 256), epochs=30, lr=1e-3, batch_size=1024, seed=0):
+    def __init__(self, hidden=(256, 256), epochs=30, lr=1e-3, batch_size=1024, weight_decay=0.0,
+                 standardize=True, seed=0):
         self.hidden = hidden
         self.epochs = epochs
         self.lr = lr
         self.batch_size = batch_size
+        self.weight_decay = weight_decay
+        self.standardize = standardize  # False: raw inputs (to measure the effect of preprocessing)
         self.seed = seed
         self.device = default_device()
         self.history: list[float] = []
@@ -43,11 +46,13 @@ class MLPClassifier:
 
     def fit(self, X, y, X_val, y_val):
         torch.manual_seed(self.seed)
-        self.mean_ = X.mean(axis=0)
-        self.std_ = X.std(axis=0) + 1e-6
+        if self.standardize:
+            self.mean_, self.std_ = X.mean(axis=0), X.std(axis=0) + 1e-6
+        else:
+            self.mean_, self.std_ = np.zeros(X.shape[1], np.float32), np.ones(X.shape[1], np.float32)
         self.n_classes_ = int(y.max()) + 1
         self.model_ = self._build(X.shape[1], self.n_classes_).to(self.device)
-        opt = torch.optim.Adam(self.model_.parameters(), lr=self.lr)
+        opt = torch.optim.AdamW(self.model_.parameters(), lr=self.lr, weight_decay=self.weight_decay)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=self.epochs)
         loss_fn = nn.CrossEntropyLoss()
         Xt = self._tensor(X)
