@@ -1,0 +1,15 @@
+{
+  "model": "resnet50_pruned",
+  "top1": 87.29,
+  "top5": 97.53,
+  "params_m": 11.36,
+  "size_mb": 45.71,
+  "latency_ms": 8.78,
+  "device": "cuda",
+  "keep_ratio": 0.5,
+  "layers": [
+    3,
+    4
+  ],
+  "finetune_epochs": 12
+}

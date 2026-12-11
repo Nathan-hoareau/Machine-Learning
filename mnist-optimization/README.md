@@ -25,7 +25,7 @@ time to reach 0.97 **validation** accuracy. Scores are always labelled train / v
 | 4 | + batch size 512, lr 8e-3 | 1.37 | 5.4 |
 | 5 | + uint8 loading, normalization on GPU | **1.00** | **7.4** |
 
-Final configuration: test accuracy at stop [0.97xx], inference on 10,000 images [about 23 ms].
+Final configuration: test accuracy at stop  0.9726, inference on 10,000 images 23.3.
 Total improvement over the original course code: about x60.
 
 ![sweep](results/sweep_batch_lr.png)

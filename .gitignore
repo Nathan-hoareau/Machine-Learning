@@ -7,7 +7,6 @@ venv/
 .ipynb_checkpoints/
 **/__pycache__/
 **/*.py[cod]
-**/.venv312/
 **/venv/
 
 # MNIST
@@ -15,12 +14,17 @@ mnist-optimization/data/
 mnist-optimization/models/*.pth
 mnist-optimization/models/*.pt
 mnist-optimization/results/trace_*.json
+mnist-optimization/results/*.csv
+mnist-optimization/results/*.json
+
+# FOOD-101
+food-compression/data
+food-compression/checkpoints
+
 
 # IDE
 .vscode/
 .idea/
-mnist-optimization/results/*.csv
-mnist-optimization/results/*.json
 
 # Covertype
 tabular-covertype/data/
