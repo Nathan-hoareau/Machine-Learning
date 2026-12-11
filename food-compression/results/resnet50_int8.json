@@ -1,0 +1,9 @@
+{
+  "model": "resnet50_int8",
+  "top1": 87.69,
+  "top5": 97.75,
+  "params_m": 23.71,
+  "size_mb": 24.3,
+  "latency_ms": 33.47,
+  "device": "cpu"
+}

@@ -1,0 +1,9 @@
+{
+  "model": "resnet50_fp32",
+  "top1": 88.14,
+  "top5": 97.78,
+  "params_m": 23.71,
+  "size_mb": 95.18,
+  "latency_ms": 11.07,
+  "device": "cuda"
+}

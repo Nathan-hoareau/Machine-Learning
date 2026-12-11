@@ -1,0 +1,13 @@
+{
+  "model": "resnet18_distill",
+  "top1": 83.09,
+  "top5": 96.42,
+  "params_m": 11.23,
+  "size_mb": 44.99,
+  "latency_ms": 3.79,
+  "device": "cuda",
+  "teacher": "resnet50",
+  "alpha": 0.3,
+  "temperature": 4.0,
+  "epochs": 12
+}
